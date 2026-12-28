@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Карточка - Card EP</title>
+    <link rel="stylesheet" href="../styles/main.css">
+    <link rel="stylesheet" href="../styles/header.css">
+    <link rel="stylesheet" href="../styles/header-auth.css">
+    <link rel="stylesheet" href="../styles/card-view.css">
+</head>
+<body>
+    <div class="page-wrapper">
+        <!-- Шапка -->
+        <header class="header">
+            <div class="header-logo">
+                <svg viewBox="0 0 269 85" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="32" font-weight="700" fill="#262626">Card EP</text>
+                </svg>
+            </div>
+            <nav class="header-nav">
+                <button class="header-button" onclick="window.location.href='home.html'">Главная</button>
+                <button class="header-button" onclick="window.location.href='search.html'">Поиск курсов</button>
+                <button class="header-button active" onclick="window.location.href='course-geometry.html'">Ваши курсы</button>
+                <button class="header-button" onclick="window.location.href='about.html'">О нас</button>
+                <button class="header-button" onclick="window.location.href='login.html'">Войти</button>
+            </nav>
+            <div class="header-icon">
+                <div class="header-icon-circle"></div>
+                <div class="header-icon-rectangle"></div>
+                <svg viewBox="0 0 65 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M32.5 0C14.55 0 0 14.55 0 32.5C0 50.45 14.55 65 32.5 65C50.45 65 65 50.45 65 32.5C65 14.55 50.45 0 32.5 0ZM32.5 20C38.35 20 43 24.65 43 30.5C43 36.35 38.35 41 32.5 41C26.65 41 22 36.35 22 30.5C22 24.65 26.65 20 32.5 20ZM32.5 55C25.5 55 19.5 51.5 16.5 46C17.5 40.5 23.5 36 32.5 36C41.5 36 47.5 40.5 48.5 46C45.5 51.5 39.5 55 32.5 55Z" fill="#585858"/>
+                </svg>
+            </div>
+        </header>
+
+        <!-- Основной контент -->
+        <div class="card-view-container">
+            <div class="breadcrumbs">
+                <a href="course-geometry.html" id="course-link">Курс: Геометрия</a>
+                <span> / </span>
+                <span id="section-name">Раздел</span>
+                <span> / </span>
+                <span id="card-title">Карточка</span>
+            </div>
+
+            <div class="card-content">
+                <div class="card-header">
+                    <h1 id="card-title-header">Название карточки</h1>
+                    <div class="card-progress-indicator">
+                        <span id="card-status">Не просмотрена</span>
+                    </div>
+                </div>
+
+                <div class="card-theory">
+                    <h2>Теория</h2>
+                    <div class="theory-content" id="theory-content">
+                        <!-- Теория будет загружена динамически -->
+                    </div>
+                </div>
+
+                <div class="card-actions">
+                    <button class="btn-back" onclick="goBack()">Назад к разделу</button>
+                    <button class="btn-test" onclick="startTest()">Пройти тест</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../scripts/api.js"></script>
+    <script src="../data/courses-data.js"></script>
+    <script src="../scripts/auth.js"></script>
+    <script src="../scripts/progress.js"></script>
+    <script src="../scripts/header-auth.js"></script>
+    <script>
+        // Получаем параметры из URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const courseId = urlParams.get('course') || 'geometry';
+        const sectionId = urlParams.get('section');
+        const cardId = urlParams.get('card');
+
+        let currentCard = null;
+        let currentSection = null;
+
+        function getCoursePage() {
+            return courseId === 'information_theory'
+                ? 'course-information-theory.html'
+                : 'course-geometry.html';
+        }
+
+        // Загрузка карточки
+        async function loadCard() {
+            await CoursesRepository.loadCourses();
+            await ProgressManager.loadProgress();
+
+            if (!sectionId || !cardId) {
+                alert('Не указаны параметры карточки');
+                window.location.href = getCoursePage();
+                return;
+            }
+
+            currentCard = getCardData(courseId, sectionId, cardId);
+            currentSection = getSectionData(courseId, sectionId);
+
+            if (!currentCard || !currentSection) {
+                alert('Карточка не найдена');
+                window.location.href = getCoursePage();
+                return;
+            }
+
+            // Отображаем данные
+            document.getElementById('card-title-header').textContent = currentCard.title;
+            document.getElementById('section-name').textContent = currentSection.name;
+            document.getElementById('theory-content').textContent = currentCard.theory;
+            document.getElementById('course-link').href = `${getCoursePage()}?course=${courseId}`;
+            document.getElementById('course-link').textContent = `Курс: ${getCourseData(courseId).name}`;
+
+            // Отмечаем карточку как просмотренную
+            await ProgressManager.markCardViewed(courseId, sectionId, cardId);
+            updateCardStatus();
+        }
+
+        // Обновить статус карточки
+        function updateCardStatus() {
+            const cardProgress = ProgressManager.getCardProgress(courseId, sectionId, cardId);
+            const statusEl = document.getElementById('card-status');
+            
+            if (cardProgress) {
+                if (cardProgress.tested && 
+                    cardProgress.correctAnswers === cardProgress.totalQuestions && 
+                    cardProgress.totalQuestions > 0) {
+                    statusEl.textContent = '✓ Пройдена';
+                    statusEl.className = 'completed';
+                } else if (cardProgress.tested) {
+                    statusEl.textContent = `Тест: ${cardProgress.correctAnswers}/${cardProgress.totalQuestions}`;
+                    statusEl.className = 'tested';
+                } else if (cardProgress.viewed) {
+                    statusEl.textContent = '✓ Просмотрена';
+                    statusEl.className = 'viewed';
+                } else {
+                    statusEl.textContent = 'Не просмотрена';
+                    statusEl.className = '';
+                }
+            } else {
+                statusEl.textContent = 'Не просмотрена';
+                statusEl.className = '';
+            }
+        }
+
+        // Начать тест
+        function startTest() {
+            window.location.href = `card-test.html?course=${courseId}&section=${sectionId}&card=${cardId}`;
+        }
+
+        // Вернуться назад
+        function goBack() {
+            window.location.href = `${getCoursePage()}?course=${courseId}&section=${sectionId}`;
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCard();
+        });
+    </script>
+    <script src="../scripts/main.js"></script>
+</body>
+</html>

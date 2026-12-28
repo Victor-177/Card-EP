@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Курс: Геометрия - Card EP</title>
+    <link rel="stylesheet" href="../styles/main.css">
+    <link rel="stylesheet" href="../styles/header.css">
+    <link rel="stylesheet" href="../styles/header-auth.css">
+    <link rel="stylesheet" href="../styles/course-page.css">
+    <link rel="stylesheet" href="../styles/course-sections.css">
+</head>
+<body>
+    <div class="page-wrapper">
+        <!-- Шапка -->
+        <header class="header">
+            <div class="header-logo">
+                <svg viewBox="0 0 269 85" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="32" font-weight="700" fill="#262626">Card EP</text>
+                </svg>
+            </div>
+            <nav class="header-nav">
+                <button class="header-button" onclick="window.location.href='home.html'">Главная</button>
+                <button class="header-button" onclick="window.location.href='search.html'">Поиск курсов</button>
+                <button class="header-button active" onclick="window.location.href='course-geometry.html'">Ваши курсы</button>
+                <button class="header-button" onclick="window.location.href='about.html'">О нас</button>
+                <button class="header-button" onclick="window.location.href='login.html'">Войти</button>
+            </nav>
+            <div class="header-icon">
+                <div class="header-icon-circle"></div>
+                <div class="header-icon-rectangle"></div>
+                <svg viewBox="0 0 65 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M32.5 0C14.55 0 0 14.55 0 32.5C0 50.45 14.55 65 32.5 65C50.45 65 65 50.45 65 32.5C65 14.55 50.45 0 32.5 0ZM32.5 20C38.35 20 43 24.65 43 30.5C43 36.35 38.35 41 32.5 41C26.65 41 22 36.35 22 30.5C22 24.65 26.65 20 32.5 20ZM32.5 55C25.5 55 19.5 51.5 16.5 46C17.5 40.5 23.5 36 32.5 36C41.5 36 47.5 40.5 48.5 46C45.5 51.5 39.5 55 32.5 55Z" fill="#585858"/>
+                </svg>
+            </div>
+        </header>
+
+        <!-- Основной контент -->
+        <div class="course-content">
+            <div class="course-background-section">
+                <h1 id="course-title">Курс: Геометрия</h1>
+                
+                <div class="course-main-section">
+                    <div class="lessons-section">
+                        <div class="sections-container" id="sections-container">
+                            <!-- Разделы будут загружены динамически -->
+                        </div>
+                    </div>
+                    
+                    <div class="course-actions">
+                        <button class="btn-about-course" onclick="showAbout()">о курсе</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../scripts/api.js"></script>
+    <script src="../data/courses-data.js"></script>
+    <script src="../scripts/auth.js"></script>
+    <script src="../scripts/progress.js"></script>
+    <script src="../scripts/header-auth.js"></script>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const courseId = urlParams.get('course') || 'geometry';
+        const sectionId = urlParams.get('section');
+
+        let currentCourse = null;
+
+        // Загрузка курса
+        async function loadCourse() {
+            await CoursesRepository.loadCourses();
+            await ProgressManager.loadProgress();
+
+            currentCourse = getCourseData(courseId);
+            if (!currentCourse) {
+                alert('Курс не найден');
+                window.location.href = 'home.html';
+                return;
+            }
+
+            document.getElementById('course-title').textContent = `Курс: ${currentCourse.name}`;
+            ProgressManager.initializeTotalCards(courseId);
+            renderSections();
+
+            // Если указан раздел, открываем его
+            if (sectionId) {
+                openSection(sectionId);
+            }
+        }
+
+        // Отобразить разделы
+        function renderSections() {
+            const container = document.getElementById('sections-container');
+            container.innerHTML = '';
+
+            currentCourse.sections.forEach(section => {
+                const sectionProgress = ProgressManager.getSectionProgress(courseId, section.id);
+                const progressPercent = ProgressManager.calculateSectionProgress(courseId, section.id);
+                const completedCards = sectionProgress ? (sectionProgress.completedCards || 0) : 0;
+                const totalCards = section.cards.length;
+
+                const sectionDiv = document.createElement('div');
+                sectionDiv.className = 'section-item';
+                sectionDiv.innerHTML = `
+                    <div class="section-header" onclick="toggleSection('${section.id}')">
+                        <h3>${section.name}</h3>
+                        <div class="section-progress-info">
+                            <span class="progress-text">прогресс: ${completedCards}/${totalCards}</span>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar-background"></div>
+                                <div class="progress-bar-fill" style="width: ${progressPercent}%"></div>
+                                <div class="progress-indicator" style="left: ${progressPercent}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="section-cards" id="section-${section.id}" style="display: flex;">
+                        ${section.cards.map(card => {
+                            const cardProgress = ProgressManager.getCardProgress(courseId, section.id, card.id);
+                            let statusClass = 'not-started';
+                            let statusText = 'Не начата';
+                            
+                            if (cardProgress) {
+                                if (cardProgress.tested && cardProgress.correctAnswers === cardProgress.totalQuestions && cardProgress.totalQuestions > 0) {
+                                    statusClass = 'completed';
+                                    statusText = '✓ Завершена';
+                                } else if (cardProgress.tested) {
+                                    statusClass = 'tested';
+                                    statusText = `Тест: ${cardProgress.correctAnswers}/${cardProgress.totalQuestions}`;
+                                } else if (cardProgress.viewed) {
+                                    statusClass = 'viewed';
+                                    statusText = '✓ Просмотрена';
+                                }
+                            }
+
+                            return `
+                                <div class="card-item ${statusClass}" onclick="openCard('${section.id}', '${card.id}')">
+                                    <div class="card-title">${card.title}</div>
+                                    <div class="card-status">${statusText}</div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+
+                container.appendChild(sectionDiv);
+            });
+        }
+
+        // Переключить раздел
+        function toggleSection(sectionId) {
+            const cardsDiv = document.getElementById(`section-${sectionId}`);
+            if (cardsDiv) {
+                if (cardsDiv.style.display === 'none') {
+                    cardsDiv.style.display = 'flex';
+                    cardsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                } else {
+                    cardsDiv.style.display = 'none';
+                }
+            }
+        }
+
+        // Открыть раздел
+        function openSection(sectionId) {
+            const cardsDiv = document.getElementById(`section-${sectionId}`);
+            if (cardsDiv) {
+                cardsDiv.style.display = 'flex';
+                setTimeout(() => {
+                    cardsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 100);
+            }
+        }
+
+        // Открыть карточку
+        function openCard(sectionId, cardId) {
+            window.location.href = `card-view.html?course=${courseId}&section=${sectionId}&card=${cardId}`;
+        }
+        
+        // Обновить отображение разделов (для обновления прогресса)
+        function refreshSections() {
+            renderSections();
+        }
+        
+        // Обновлять прогресс при возврате на страницу
+        window.addEventListener('focus', async function() {
+            if (currentCourse) {
+                await ProgressManager.loadProgress();
+                refreshSections();
+            }
+        });
+
+        // Показать информацию о курсе
+        function showAbout() {
+            alert(`Курс: ${currentCourse.name}\n\n${currentCourse.description}\n\nРазделов: ${currentCourse.sections.length}`);
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCourse();
+        });
+    </script>
+    <script src="../scripts/main.js"></script>
+</body>
+</html>

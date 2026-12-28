@@ -1,0 +1,220 @@
+/* Стили для разделов и карточек на странице курса */
+.sections-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.section-item {
+    background-color: #FFFFFF;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    margin-bottom: 15px;
+    border: 1px solid #e8e8e8;
+}
+
+.section-header {
+    padding: 20px 25px;
+    background-color: #FFFFFF;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background-color 0.2s ease;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.section-header:hover {
+    background-color: #fafafa;
+}
+
+.section-header h3 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 32px;
+    color: #000000;
+    margin: 0;
+    flex: 1;
+}
+
+.section-progress-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    min-width: 300px;
+}
+
+.section-progress-info .progress-text {
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    font-size: 20px;
+    color: #000000;
+}
+
+.section-progress-info .progress-bar-container {
+    position: relative;
+    width: 300px;
+    height: 20px;
+}
+
+.section-progress-info .progress-bar-background {
+    position: absolute;
+    top: 5px;
+    left: 0;
+    width: 100%;
+    height: 10px;
+    background-color: #D9D9D9;
+    border-radius: 100px;
+}
+
+.section-progress-info .progress-bar-fill {
+    position: absolute;
+    top: 5px;
+    left: 0;
+    height: 10px;
+    background-color: #00E91B;
+    border-radius: 100px;
+    transition: width 0.3s ease;
+}
+
+.section-progress-info .progress-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 20px;
+    height: 20px;
+    background-color: #FF0000;
+    border-radius: 100px;
+    transition: left 0.3s ease;
+    transform: translateX(-50%);
+}
+
+.section-cards {
+    padding: 15px 25px 20px 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background-color: #FFFFFF;
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.card-item {
+    padding: 12px 18px;
+    background-color: #FFFFFF;
+    border: 1px solid #e8e8e8;
+    border-left: 4px solid #e0e0e0;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    margin-left: 0;
+}
+
+.card-item:hover {
+    border-left-color: #6C8EFF;
+    background-color: #f8f9ff;
+    box-shadow: 0 2px 6px rgba(108, 142, 255, 0.15);
+    transform: translateX(4px);
+}
+
+.card-item.not-started {
+    border-left-color: #e0e0e0;
+}
+
+.card-item.viewed {
+    border-left-color: #6C8EFF;
+    background-color: #f8f9ff;
+}
+
+.card-item.tested {
+    border-left-color: #ff9800;
+    background-color: #fff8f0;
+}
+
+.card-item.completed {
+    border-left-color: #00E91B;
+    background-color: #f0f9f0;
+}
+
+.card-title {
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    font-size: 16px;
+    color: #333333;
+    flex: 1;
+}
+
+.card-status {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    display: inline-block;
+    white-space: nowrap;
+    font-weight: 500;
+}
+
+.card-item.not-started .card-status {
+    color: #666;
+    background-color: #f0f0f0;
+}
+
+.card-item.viewed .card-status {
+    color: #6C8EFF;
+    background-color: #e6edff;
+}
+
+.card-item.tested .card-status {
+    color: #ff9800;
+    background-color: #fff3e0;
+}
+
+.card-item.completed .card-status {
+    color: #00E91B;
+    background-color: #e8f5e9;
+}
+
+@media (max-width: 1400px) {
+    .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+    
+    .section-progress-info {
+        width: 100%;
+        align-items: flex-start;
+    }
+    
+    .section-progress-info .progress-bar-container {
+        width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .section-cards {
+        grid-template-columns: 1fr;
+    }
+    
+    .section-header h3 {
+        font-size: 24px;
+    }
+}

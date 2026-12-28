@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест - Card EP</title>
+    <link rel="stylesheet" href="../styles/main.css">
+    <link rel="stylesheet" href="../styles/header.css">
+    <link rel="stylesheet" href="../styles/header-auth.css">
+    <link rel="stylesheet" href="../styles/card-test.css">
+</head>
+<body>
+    <div class="page-wrapper">
+        <!-- Шапка -->
+        <header class="header">
+            <div class="header-logo">
+                <svg viewBox="0 0 269 85" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="32" font-weight="700" fill="#262626">Card EP</text>
+                </svg>
+            </div>
+            <nav class="header-nav">
+                <button class="header-button" onclick="window.location.href='home.html'">Главная</button>
+                <button class="header-button" onclick="window.location.href='search.html'">Поиск курсов</button>
+                <button class="header-button active" onclick="window.location.href='course-geometry.html'">Ваши курсы</button>
+                <button class="header-button" onclick="window.location.href='about.html'">О нас</button>
+                <button class="header-button" onclick="window.location.href='login.html'">Войти</button>
+            </nav>
+            <div class="header-icon">
+                <div class="header-icon-circle"></div>
+                <div class="header-icon-rectangle"></div>
+                <svg viewBox="0 0 65 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M32.5 0C14.55 0 0 14.55 0 32.5C0 50.45 14.55 65 32.5 65C50.45 65 65 50.45 65 32.5C65 14.55 50.45 0 32.5 0ZM32.5 20C38.35 20 43 24.65 43 30.5C43 36.35 38.35 41 32.5 41C26.65 41 22 36.35 22 30.5C22 24.65 26.65 20 32.5 20ZM32.5 55C25.5 55 19.5 51.5 16.5 46C17.5 40.5 23.5 36 32.5 36C41.5 36 47.5 40.5 48.5 46C45.5 51.5 39.5 55 32.5 55Z" fill="#585858"/>
+                </svg>
+            </div>
+        </header>
+
+        <!-- Основной контент -->
+        <div class="test-container">
+            <div class="breadcrumbs">
+                <a href="course-geometry.html" id="course-link">Курс: Геометрия</a>
+                <span> / </span>
+                <span id="section-name">Раздел</span>
+                <span> / </span>
+                <span id="card-title">Тест</span>
+            </div>
+
+            <div class="test-content">
+                <div class="test-header">
+                    <h1 id="test-title">Тестирование</h1>
+                    <div class="test-progress">
+                        <span id="question-counter">Вопросов: 1</span>
+                        <span id="attempt-counter">Попытки: 0 из 3</span>
+                    </div>
+                </div>
+
+                <div class="test-questions" id="test-questions">
+                    <!-- Вопросы будут загружены динамически -->
+                </div>
+
+                <div class="test-actions">
+                    <button class="btn-back" onclick="goBack()">Назад</button>
+                    <button class="btn-submit" id="btn-submit" onclick="submitTest()" disabled>Завершить тест</button>
+                </div>
+
+                <div class="test-results" id="test-results" style="display: none;">
+                    <h2>Результаты теста</h2>
+                    <div class="results-content" id="results-content"></div>
+                    <div class="results-actions">
+                        <button class="btn-retry" id="btn-retry" onclick="retryTest()">Пройти заново</button>
+                        <button class="btn-continue" onclick="goToCard()">Вернуться к карточке</button>
+                        <button class="btn-continue" onclick="goToCourse()">Вернуться к курсу</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../scripts/api.js"></script>
+    <script src="../data/courses-data.js"></script>
+    <script src="../scripts/auth.js"></script>
+    <script src="../scripts/progress.js"></script>
+    <script src="../scripts/header-auth.js"></script>
+    <script>
+        // Получаем параметры из URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const courseId = urlParams.get('course') || 'geometry';
+        const sectionId = urlParams.get('section');
+        const cardId = urlParams.get('card');
+
+        let currentCard = null;
+        let currentSection = null;
+        let currentCourse = null;
+        let currentAttempt = null;
+        let activeQuestions = [];
+        let userAnswers = {};
+        let testCompleted = false;
+
+        function getCoursePage() {
+            return courseId === 'information_theory'
+                ? 'course-information-theory.html'
+                : 'course-geometry.html';
+        }
+
+        // Загрузка теста
+        async function loadTest() {
+            if (!AuthManager.isAuthenticated()) {
+                alert('Чтобы пройти тест, войдите в аккаунт');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            await CoursesRepository.loadCourses();
+            await ProgressManager.loadProgress();
+
+            if (!sectionId || !cardId) {
+                alert('Не указаны параметры карточки');
+                window.location.href = getCoursePage();
+                return;
+            }
+
+            currentCard = getCardData(courseId, sectionId, cardId);
+            currentSection = getSectionData(courseId, sectionId);
+            currentCourse = getCourseData(courseId);
+
+            if (!currentCard || !currentSection) {
+                alert('Тест не найден');
+                window.location.href = `card-view.html?course=${courseId}&section=${sectionId}&card=${cardId}`;
+                return;
+            }
+
+            // Отображаем данные
+            document.getElementById('card-title').textContent = currentCard.title;
+            document.getElementById('section-name').textContent = currentSection.name;
+            document.getElementById('test-title').textContent = `Тест: ${currentCard.title}`;
+            document.getElementById('course-link').href = `${getCoursePage()}?course=${courseId}`;
+            document.getElementById('course-link').textContent = `Курс: ${currentCourse.name}`;
+
+            await prepareAttempt();
+        }
+
+        function escapeHtml(value) {
+            const node = document.createElement('div');
+            node.textContent = String(value ?? '');
+            return node.innerHTML;
+        }
+
+        async function prepareAttempt() {
+            try {
+                const response = await window.CardEpApi.startTest({ courseId, sectionId, cardId });
+                currentAttempt = response.attempt;
+                activeQuestions = currentAttempt.questions || [];
+                userAnswers = {};
+                document.getElementById('question-counter').textContent = `Вопросов: ${activeQuestions.length}`;
+                document.getElementById('attempt-counter').textContent =
+                    `Неудачных попыток: ${currentAttempt.attemptsUsed} из ${currentAttempt.maxAttempts}`;
+                document.getElementById('btn-submit').disabled = true;
+                renderQuestions();
+            } catch (error) {
+                alert(error.message);
+                goToCard();
+            }
+        }
+
+        // Отобразить вопросы
+        function renderQuestions() {
+            const container = document.getElementById('test-questions');
+            container.innerHTML = '';
+
+            activeQuestions.forEach((question, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question-item';
+                questionDiv.dataset.questionIndex = index;
+
+                questionDiv.innerHTML = `
+                    <div class="question-text">
+                        <span class="question-number">${index + 1}.</span>
+                        <span>${escapeHtml(question.question)}</span>
+                    </div>
+                    <div class="question-options">
+                        ${question.options.map((option, optIndex) => `
+                            <label class="option-label">
+                                <input type="radio" name="question-${index}" value="${optIndex}" onchange="updateAnswers()">
+                                <span class="option-text">${escapeHtml(option)}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                `;
+
+                container.appendChild(questionDiv);
+            });
+        }
+
+        // Обновить ответы
+        function updateAnswers() {
+            userAnswers = {};
+            const allQuestions = document.querySelectorAll('.question-item');
+            let allAnswered = true;
+
+            allQuestions.forEach((questionDiv, index) => {
+                const selected = questionDiv.querySelector('input[type="radio"]:checked');
+                if (selected) {
+                    userAnswers[index] = parseInt(selected.value);
+                } else {
+                    allAnswered = false;
+                }
+            });
+
+            // Активируем кнопку только если все вопросы отвечены
+            document.getElementById('btn-submit').disabled = !allAnswered;
+        }
+
+        // Отправить тест
+        async function submitTest() {
+            if (testCompleted) return;
+
+            if (!AuthManager.isAuthenticated()) {
+                alert('Чтобы сохранить результат теста, войдите в аккаунт');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const answers = activeQuestions.map((question, index) => ({
+                questionId: question.id,
+                answerIndex: userAnswers[index]
+            }));
+            const submitButton = document.getElementById('btn-submit');
+            submitButton.disabled = true;
+
+            try {
+                const savedProgress = await ProgressManager.saveTestResult(currentAttempt.attemptId, answers);
+                showResults(savedProgress);
+                testCompleted = true;
+            } catch (error) {
+                alert(error.message);
+                submitButton.disabled = false;
+            }
+        }
+
+        // Показать результаты
+        function showResults(savedProgress) {
+            const resultsDiv = document.getElementById('test-results');
+            const resultsContent = document.getElementById('results-content');
+            const testQuestions = document.getElementById('test-questions');
+            const testActions = document.querySelector('.test-actions');
+
+            testQuestions.style.display = 'none';
+            testActions.style.display = 'none';
+            resultsDiv.style.display = 'block';
+
+            const correctAnswers = Number(savedProgress.correctAnswers) || 0;
+            const totalQuestions = Number(savedProgress.totalQuestions) || activeQuestions.length;
+            const percentage = totalQuestions > 0 ? Math.round((correctAnswers / totalQuestions) * 100) : 0;
+            const isPerfect = correctAnswers === totalQuestions;
+            const courseReset = Boolean(savedProgress && savedProgress.courseReset);
+            const attemptsRemaining = Number(savedProgress && savedProgress.attemptsRemaining);
+            const attemptsUsed = Number(savedProgress && savedProgress.attemptsUsed) || 0;
+            const maxAttempts = Number(savedProgress && savedProgress.maxAttempts)
+                || Number(currentCourse.maxAttempts)
+                || 3;
+            document.getElementById('attempt-counter').textContent = `Неудачных попыток: ${attemptsUsed} из ${maxAttempts}`;
+            const retryButton = document.getElementById('btn-retry');
+            retryButton.style.display = !isPerfect && !courseReset && attemptsRemaining > 0 ? '' : 'none';
+
+            resultsContent.innerHTML = `
+                <div class="results-score ${isPerfect ? 'perfect' : ''}">
+                    <div class="score-number">${correctAnswers} / ${totalQuestions}</div>
+                    <div class="score-percentage">${percentage}%</div>
+                    ${isPerfect ? '<div class="perfect-message">Отлично! Все ответы правильные.</div>' : ''}
+                    ${courseReset ? '<div class="reset-message">Лимит попыток исчерпан. Прогресс по всему курсу обнулён.</div>' : ''}
+                    ${!isPerfect && !courseReset ? `<div class="attempts-message">Осталось попыток: ${attemptsRemaining}</div>` : ''}
+                </div>
+                <div class="results-details">
+                    ${activeQuestions.map((question, index) => {
+                        const userAnswer = userAnswers[index];
+                        const checked = (savedProgress.answers || []).find((answer) => answer.questionId === question.id);
+                        const correctIndex = checked ? checked.correctIndex : -1;
+                        const isCorrect = Boolean(checked && checked.isCorrect);
+                        return `
+                            <div class="result-item ${isCorrect ? 'correct' : 'incorrect'}">
+                                <div class="result-icon">${isCorrect ? '✓' : '✗'}</div>
+                                <div class="result-question">
+                                    <strong>${index + 1}. ${escapeHtml(question.question)}</strong>
+                                    <div class="result-answer">
+                                        Ваш ответ: ${userAnswer !== undefined ? escapeHtml(question.options[userAnswer]) : 'Не отвечено'}
+                                        ${!isCorrect && correctIndex >= 0
+                                            ? `<br>Правильный ответ: ${escapeHtml(question.options[correctIndex])}`
+                                            : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        // Пройти тест заново
+        async function retryTest() {
+            userAnswers = {};
+            testCompleted = false;
+            document.getElementById('test-results').style.display = 'none';
+            document.getElementById('test-questions').style.display = 'block';
+            document.querySelector('.test-actions').style.display = 'flex';
+            document.getElementById('btn-submit').disabled = true;
+            await prepareAttempt();
+        }
+
+        // Вернуться к карточке
+        function goToCard() {
+            window.location.href = `card-view.html?course=${courseId}&section=${sectionId}&card=${cardId}`;
+        }
+        
+        // Вернуться к курсу
+        function goToCourse() {
+            window.location.href = `${getCoursePage()}?course=${courseId}&section=${sectionId}`;
+        }
+
+        // Вернуться назад
+        function goBack() {
+            window.location.href = `card-view.html?course=${courseId}&section=${sectionId}&card=${cardId}`;
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTest();
+        });
+    </script>
+    <script src="../scripts/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+/* Стили для шапки (header) - компонент 3:92 */
+.header {
+    width: 100%;
+    max-width: 1840px;
+    height: 140px;
+    background-color: #6C8EFF;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 40px;
+    margin: 0 auto 20px;
+    position: relative;
+}
+
+.header-logo {
+    width: 268.51px;
+    height: 85px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.header-logo svg {
+    width: 100%;
+    height: 100%;
+}
+
+.header-nav {
+    display: flex;
+    gap: 10px;
+    flex: 1;
+    justify-content: center;
+    padding: 0 20px;
+}
+
+.header-button {
+    flex: 1;
+    max-width: 300px;
+    height: 100px;
+    background-color: #FFFFFF;
+    border: none;
+    border-radius: 30px;
+    padding: 0 40px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    font-size: 24px;
+    line-height: 1.21;
+    color: #000000;
+    text-align: left;
+}
+
+.header-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.header-button:active {
+    transform: translateY(0);
+}
+
+.header-button.active {
+    background-color: #6C8EFF;
+    color: #FFFFFF;
+}
+
+.header-icon {
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.header-icon-circle {
+    width: 80px;
+    height: 80px;
+    background-color: #B8B8B8;
+    border-radius: 50%;
+    position: absolute;
+}
+
+.header-icon-rectangle {
+    width: 80px;
+    height: 80px;
+    background-color: #D9D9D9;
+    position: absolute;
+}
+
+.header-icon svg {
+    width: 65px;
+    height: 74px;
+    position: relative;
+    z-index: 1;
+    color: #585858;
+}
+
+@media (max-width: 1920px) {
+    .header {
+        max-width: calc(100% - 80px);
+    }
+}
+
+@media (max-width: 768px) {
+    .header {
+        flex-direction: column;
+        height: auto;
+        padding: 20px;
+    }
+    
+    .header-nav {
+        flex-direction: column;
+        width: 100%;
+    }
+    
+    .header-button {
+        max-width: 100%;
+    }
+}
+
+/* Keep navigation and account controls within the viewport. */
+.page-wrapper .header {max-width:1180px;height:auto;min-height:92px;padding:14px 24px;gap:14px;background:#234faf;border-radius:0 0 16px 16px}
+.header .header-logo {width:140px;height:58px}
+.header-logo text {fill:white;font-size:46px}
+.header .header-nav {gap:4px;padding:0;flex-wrap:wrap;align-items:center}
+.header .header-button {font-family:inherit;flex:0 1 auto;height:auto;min-height:40px;color:white;background:transparent;justify-content:center;text-align:center;padding:9px 13px;font-size:15px;border-radius:8px}
+.header .header-button:is(:hover,.active) {background:#fff;color:#153d8e}
+.header .header-icon {width:auto;min-width:68px;height:auto;min-height:48px}
+.header-icon svg {width:40px;height:42px}
+.header .header-icon-circle {width:48px;height:48px;background:#eff3fc}
+.header .header-icon-rectangle {display:none}
+.header .user-info {position:static;display:grid;grid-template-columns:auto auto;gap:3px 12px;transform:none;width:auto}
+.header .user-name,.header .user-role {background:transparent;color:white;padding:0;font-family:inherit}
+.header .user-role {grid-row:2}
+.header .logout-btn {grid-column:2;grid-row:1/3;background:#153878;font-family:inherit;min-height:36px;align-self:center}
+@media(max-width:880px){
+ .page-wrapper .header {display:grid;grid-template-columns:minmax(86px,1fr) auto;gap:8px;padding:10px;border-radius:12px}
+ .header .header-logo {width:100%;max-width:132px;height:46px}
+ .header .header-icon {grid-area:1/2}
+ .header .header-nav {grid-area:2/1/3/3;flex-direction:row;width:100%}
+ .header .header-button {padding:7px;font-size:14px}
+ .header .user-name {max-width:90px}
+}

@@ -1,0 +1,31 @@
+{
+  "name": "card-ep-platform",
+  "version": "1.1.0",
+  "description": "Card EP educational platform with Express API and PostgreSQL storage",
+  "main": "server/app.js",
+  "scripts": {
+    "start": "node server/app.js",
+    "dev": "nodemon server/app.js",
+    "db:create-local": "node server/scripts/create-local-db.js",
+    "db:setup": "node server/scripts/setup-db.js",
+    "db:bootstrap": "node server/scripts/bootstrap-db.js",
+    "check": "node server/scripts/check-project.js",
+    "test": "node --test test/course-input.test.js test/test-engine.test.js test/export.test.js",
+    "test:api": "node --test test/api.test.js",
+    "test:browser": "node --test test/browser.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

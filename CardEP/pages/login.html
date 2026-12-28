@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход - Card EP</title>
+    <link rel="stylesheet" href="../styles/main.css">
+    <link rel="stylesheet" href="../styles/form.css">
+</head>
+<body class="form-page">
+    <div class="form-container">
+        <div class="form-logo">
+            <svg viewBox="0 0 380 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="48" font-weight="700" fill="#262626">Card EP</text>
+            </svg>
+        </div>
+        
+        <form class="login-form">
+            <div class="form-field">
+                <label for="login">логин:</label>
+                <input type="text" id="login" name="login" class="form-input" placeholder="">
+            </div>
+            
+            <div class="form-field">
+                <label for="password">пароль:</label>
+                <div class="password-field">
+                    <input type="password" id="password" name="password" class="form-input" placeholder="">
+                    <button type="button" class="eye-button" onclick="togglePassword()">
+                        <svg width="43" height="43" viewBox="0 0 43 43" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M21.5 10C14.5 10 8.5 13.5 5.5 19C8.5 24.5 14.5 28 21.5 28C28.5 28 34.5 24.5 37.5 19C34.5 13.5 28.5 10 21.5 10ZM21.5 23C19.5 23 18 21.5 18 19.5C18 17.5 19.5 16 21.5 16C23.5 16 25 17.5 25 19.5C25 21.5 23.5 23 21.5 23Z" fill="#000000"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </form>
+        
+        <div class="form-buttons">
+            <button type="button" class="btn-login" onclick="handleLogin()">войти</button>
+            <button type="button" class="btn-support" onclick="handleSupport()">не удается войти?</button>
+        </div>
+        
+        <div class="form-footer">
+            <a href="register.html" class="register-link">нет аккаунта? - регистрация</a>
+        </div>
+    </div>
+    
+    <script src="../scripts/api.js"></script>
+    <script src="../scripts/auth.js"></script>
+    <script>
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+        }
+        
+        async function handleLogin() {
+            const login = document.getElementById('login').value.trim();
+            const password = document.getElementById('password').value;
+            
+            if (!login || !password) {
+                alert('Заполните все поля');
+                return;
+            }
+            
+            if (await AuthManager.login(login, password)) {
+                alert('Вход выполнен успешно!');
+                window.location.href = 'dashboard.html';
+            } else {
+                alert(AuthManager.lastError || 'Неверный логин или пароль');
+            }
+        }
+        
+        function handleSupport() {
+            alert('Для восстановления доступа обратитесь к администратору платформы.');
+        }
+        
+        // Проверка авторизации при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            if (AuthManager.isAuthenticated()) {
+                const user = AuthManager.getCurrentUser();
+                console.log('Пользователь уже авторизован:', user.username);
+            }
+        });
+    </script>
+    <script src="../scripts/main.js"></script>
+</body>
+</html>

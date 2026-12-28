@@ -1,0 +1,472 @@
+.dashboard-content {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 24px 40px 60px;
+}
+
+.dashboard-heading {
+    margin-bottom: 24px;
+}
+
+.dashboard-heading h1 {
+    font-size: 34px;
+    line-height: 1.2;
+    color: #262626;
+    margin-bottom: 8px;
+}
+
+.dashboard-heading p {
+    color: #585858;
+    font-size: 17px;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.dashboard-panel {
+    background: #FFFFFF;
+    border: 1px solid #D9D9D9;
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.dashboard-panel h2,
+.dashboard-panel h3 {
+    color: #262626;
+    margin-bottom: 12px;
+}
+
+.metric {
+    font-size: 36px;
+    line-height: 1;
+    font-weight: 700;
+    color: #315CFF;
+    margin-bottom: 8px;
+}
+
+.metric-label {
+    color: #585858;
+}
+
+.role-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.dashboard-button {
+    min-height: 48px;
+    padding: 0 22px;
+    border: none;
+    border-radius: 8px;
+    background: #315CFF;
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.dashboard-button.secondary {
+    background: #262626;
+}
+
+.dashboard-button.danger {
+    background: #D72638;
+}
+
+.dashboard-button:disabled {
+    background: #A7A7A7;
+    cursor: not-allowed;
+}
+
+.dashboard-button.small {
+    min-height: 38px;
+    padding: 0 14px;
+    font-size: 14px;
+}
+
+.dashboard-section {
+    margin: 24px 0;
+}
+
+.dashboard-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.course-progress-list,
+.entity-list {
+    display: grid;
+    gap: 12px;
+}
+
+.entity-row {
+    border: 1px solid #D9D9D9;
+    border-radius: 8px;
+    padding: 14px;
+    display: grid;
+    gap: 8px;
+    background: #FFFFFF;
+}
+
+.entity-row-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+}
+
+.entity-row-title {
+    font-weight: 700;
+    color: #262626;
+}
+
+.entity-row-meta {
+    color: #585858;
+    font-size: 14px;
+}
+
+.compact-progress {
+    height: 10px;
+    background: #D9D9D9;
+    border-radius: 100px;
+    overflow: hidden;
+}
+
+.compact-progress-fill {
+    height: 100%;
+    background: #00C917;
+    border-radius: 100px;
+}
+
+.student-result {
+    display: grid;
+    justify-items: end;
+    gap: 4px;
+    color: #262626;
+    white-space: nowrap;
+}
+
+.student-result span {
+    color: #585858;
+    font-size: 14px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.form-grid .wide {
+    grid-column: 1 / -1;
+}
+
+.field-label {
+    display: grid;
+    gap: 6px;
+    color: #262626;
+    font-weight: 700;
+}
+
+.field-input,
+.field-textarea,
+.field-select {
+    width: 100%;
+    border: 1px solid #B8B8B8;
+    border-radius: 8px;
+    padding: 12px;
+    font: inherit;
+    background: #FFFFFF;
+}
+
+.field-textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.notice {
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin: 14px 0;
+    background: #E8EEFF;
+    color: #262626;
+}
+
+.notice.error {
+    background: #FFE7EA;
+    color: #9B1320;
+}
+
+.user-role-select {
+    min-width: 150px;
+    border: 1px solid #B8B8B8;
+    border-radius: 8px;
+    padding: 10px;
+    background: #FFFFFF;
+}
+
+.question-bank-heading,
+.question-editor-heading,
+.dialog-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.question-bank-heading h3,
+.question-editor-heading h4,
+.dialog-heading h2 {
+    margin: 0;
+}
+
+.question-bank {
+    display: grid;
+    gap: 20px;
+}
+
+.question-editor {
+    display: grid;
+    gap: 14px;
+    padding-top: 20px;
+    border-top: 1px solid #D9D9D9;
+}
+
+.question-options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.question-correct-label {
+    max-width: 360px;
+}
+
+.dashboard-dialog {
+    width: min(720px, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+    border: 1px solid #D9D9D9;
+    border-radius: 8px;
+    padding: 24px;
+    color: #262626;
+}
+
+.dashboard-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.dialog-close {
+    width: 40px;
+    height: 40px;
+    border: 1px solid #B8B8B8;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #262626;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.course-editor-content {
+    max-width: 1240px;
+}
+
+.editor-page-heading,
+.editor-workspace-heading,
+.editor-item-heading,
+.editor-subheading,
+.editor-save-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.editor-metadata {
+    padding: 22px 0 28px;
+    border-top: 1px solid #D9D9D9;
+    border-bottom: 1px solid #D9D9D9;
+}
+
+.editor-workspace {
+    padding-top: 28px;
+}
+
+.editor-workspace-heading {
+    margin-bottom: 12px;
+}
+
+.editor-workspace-heading h2,
+.editor-item-heading h2,
+.editor-item-heading h3,
+.editor-item-heading h4,
+.editor-subheading h3,
+.editor-subheading h4 {
+    margin: 0;
+}
+
+.editor-sections,
+.editor-cards,
+.editor-questions {
+    display: grid;
+    gap: 18px;
+}
+
+.course-editor-section {
+    padding: 24px 0 10px;
+    border-top: 2px solid #262626;
+    display: grid;
+    gap: 18px;
+}
+
+.course-editor-card {
+    margin-left: 16px;
+    padding: 18px 0 6px 20px;
+    border-left: 3px solid #315CFF;
+    display: grid;
+    gap: 16px;
+}
+
+.course-editor-question {
+    margin-left: 16px;
+    padding: 16px 0 4px 18px;
+    border-left: 1px solid #B8B8B8;
+    display: grid;
+    gap: 14px;
+}
+
+.editor-item-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.editor-icon-button {
+    width: 40px;
+    height: 40px;
+    border: 1px solid #B8B8B8;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #262626;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.editor-icon-button:disabled {
+    color: #A7A7A7;
+    background: #F3F3F3;
+    cursor: not-allowed;
+}
+
+.editor-card-fields {
+    margin-top: 2px;
+}
+
+.editor-subheading {
+    padding-top: 8px;
+}
+
+.editor-save-bar {
+    justify-content: flex-end;
+    margin-top: 28px;
+    padding: 16px 0;
+    border-top: 1px solid #D9D9D9;
+    background: #FFFFFF;
+}
+
+@media (max-width: 900px) {
+    .dashboard-content {
+        padding: 18px 20px 40px;
+    }
+
+    .dashboard-grid,
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .entity-row-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .student-result {
+        justify-items: start;
+    }
+
+    .question-options-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .editor-page-heading,
+    .editor-workspace-heading,
+    .editor-item-heading,
+    .editor-subheading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .course-editor-card,
+    .course-editor-question {
+        margin-left: 0;
+        padding-left: 14px;
+    }
+
+    .editor-item-controls {
+        width: 100%;
+    }
+
+    .editor-save-bar {
+        justify-content: stretch;
+    }
+
+    .editor-save-bar .dashboard-button {
+        flex: 1;
+        padding: 0 12px;
+    }
+}
+
+/* Statistics and download controls */
+.teacher-page {background:#f4f7fc;color:#142a4c}
+.teacher-page .dashboard-content {padding-top:6px}
+.teacher-page .dashboard-panel {border-color:#d9e2f0;border-radius:16px}
+.teacher-page .dashboard-grid .dashboard-panel {display:flex;align-items:center;gap:14px}
+.teacher-page .metric {margin:0;font-size:28px;color:#224fc4}
+.teacher-page .dashboard-heading h1 {letter-spacing:-.025em}
+.teacher-page .entity-row {border:1px solid #dbe3f0;background:#fbfdff;border-radius:12px;min-width:0;overflow-wrap:anywhere}
+.teacher-page .dashboard-button {background:#224fc4}
+.teacher-page .dashboard-button:disabled {background:#62738e}
+.teacher-page .dashboard-button.secondary {background:#e3ebfa;color:#173c80}
+.teacher-page .dashboard-button.danger {background:#fff0ef;color:#a02335}
+.teacher-page .compact-progress {height:7px;background:#dce5f6}
+.teacher-page .compact-progress-fill {background:#087c68}
+.teacher-page .dashboard-panel + .dashboard-panel {margin-top:18px}
+.teacher-page .dashboard-grid .dashboard-panel {margin:0}
+.teacher-page .student-result strong {color:#075e51}
+.report-heading,.report-controls,#export-stats {display:flex;align-items:center;gap:12px}
+.report-heading {justify-content:space-between;flex-wrap:wrap}
+.report-heading h2 {margin:0}
+.report-controls {flex-wrap:wrap;margin:16px 0;font-size:15px}
+.report-controls select {padding:10px;border-radius:8px;max-width:100%;min-width:0;border:1px solid #a4b6d5;font:inherit;background:white;color:#19386c}
+#export-state {margin-left:auto;color:#455979}
+#export-stats {justify-content:center}
+@media(max-width:768px){
+  .teacher-page .dashboard-content {padding:10px 0 36px}
+  .teacher-page .dashboard-heading h1 {font-size:26px}
+  .teacher-page .dashboard-panel {padding:14px}
+  .teacher-page .dashboard-grid {grid-template-columns:1fr;gap:6px}
+  .teacher-page .dashboard-grid .dashboard-panel {padding:8px 16px}
+  .teacher-page .metric {font-size:22px}
+  .report-heading h2 {font-size:21px}
+  #export-stats,.report-controls select {width:100%}
+  .report-controls {gap:6px}
+  #export-state {margin-left:0}
+}

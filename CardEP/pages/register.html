@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация - Card EP</title>
+    <link rel="stylesheet" href="../styles/main.css">
+    <link rel="stylesheet" href="../styles/form.css">
+</head>
+<body class="form-page">
+    <div class="form-container">
+        <div class="form-logo">
+            <svg viewBox="0 0 380 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="48" font-weight="700" fill="#262626">Card EP</text>
+            </svg>
+        </div>
+        
+        <form class="login-form" id="registerForm" onsubmit="handleRegister(event)">
+            <div class="form-field">
+                <label for="username">имя пользователя:</label>
+                <input type="text" id="username" name="username" class="form-input" placeholder="" required>
+            </div>
+            
+            <div class="form-field">
+                <label for="email">эл. почта:</label>
+                <input type="email" id="email" name="email" class="form-input" placeholder="" required>
+            </div>
+            
+            <div class="form-field">
+                <label for="reg-password">пароль:</label>
+                <div class="password-field">
+                    <input type="password" id="reg-password" name="password" class="form-input" placeholder="" required minlength="6">
+                    <button type="button" class="eye-button" onclick="togglePassword('reg-password')">
+                        <svg width="43" height="43" viewBox="0 0 43 43" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M21.5 10C14.5 10 8.5 13.5 5.5 19C8.5 24.5 14.5 28 21.5 28C28.5 28 34.5 24.5 37.5 19C34.5 13.5 28.5 10 21.5 10ZM21.5 23C19.5 23 18 21.5 18 19.5C18 17.5 19.5 16 21.5 16C23.5 16 25 17.5 25 19.5C25 21.5 23.5 23 21.5 23Z" fill="#000000"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="form-field">
+                <label for="confirm-password">подтвердите пароль:</label>
+                <div class="password-field">
+                    <input type="password" id="confirm-password" name="confirmPassword" class="form-input" placeholder="" required minlength="6">
+                    <button type="button" class="eye-button" onclick="togglePassword('confirm-password')">
+                        <svg width="43" height="43" viewBox="0 0 43 43" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M21.5 10C14.5 10 8.5 13.5 5.5 19C8.5 24.5 14.5 28 21.5 28C28.5 28 34.5 24.5 37.5 19C34.5 13.5 28.5 10 21.5 10ZM21.5 23C19.5 23 18 21.5 18 19.5C18 17.5 19.5 16 21.5 16C23.5 16 25 17.5 25 19.5C25 21.5 23.5 23 21.5 23Z" fill="#000000"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </form>
+        
+        <div class="form-buttons">
+            <button type="button" class="btn-login" onclick="handleRegister()">зарегистрироваться</button>
+        </div>
+        
+        <div class="form-footer">
+            <a href="login.html" class="register-link">уже есть аккаунт? - войти</a>
+        </div>
+    </div>
+    
+    <script src="../scripts/api.js"></script>
+    <script src="../scripts/auth.js"></script>
+    <script>
+        function togglePassword(inputId) {
+            const passwordInput = document.getElementById(inputId);
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+        }
+        
+        async function handleRegister(event) {
+            if (event) {
+                event.preventDefault();
+            }
+            
+            const username = document.getElementById('username').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+            
+            // Валидация
+            if (!username || !email || !password || !confirmPassword) {
+                alert('Заполните все поля');
+                return;
+            }
+            
+            if (password.length < 6) {
+                alert('Пароль должен содержать минимум 6 символов');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                alert('Пароли не совпадают');
+                return;
+            }
+            
+            if (!email.includes('@')) {
+                alert('Введите корректный email');
+                return;
+            }
+            
+            // Регистрация
+            if (await AuthManager.register(username, email, password)) {
+                alert('Регистрация успешна!');
+                window.location.href = 'dashboard.html';
+            } else {
+                alert(AuthManager.lastError || 'Пользователь с таким именем или email уже существует');
+            }
+        }
+    </script>
+    <script src="../scripts/main.js"></script>
+</body>
+</html>

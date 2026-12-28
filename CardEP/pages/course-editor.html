@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Редактор курса - Card EP</title>
+    <link rel="stylesheet" href="../styles/main.css">
+    <link rel="stylesheet" href="../styles/header.css">
+    <link rel="stylesheet" href="../styles/header-auth.css">
+    <link rel="stylesheet" href="../styles/dashboard.css">
+</head>
+<body>
+    <div class="page-wrapper">
+        <header class="header">
+            <div class="header-logo">
+                <svg viewBox="0 0 269 85" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="32" font-weight="700" fill="#262626">Card EP</text>
+                </svg>
+            </div>
+            <nav class="header-nav">
+                <button class="header-button" onclick="window.location.href='../index.html'">Главная</button>
+                <button class="header-button" onclick="window.location.href='search.html'">Поиск курсов</button>
+                <button class="header-button active" onclick="window.location.href='teacher.html'">Кабинет</button>
+            </nav>
+            <div class="header-icon">
+                <div class="header-icon-circle"></div>
+                <div class="header-icon-rectangle"></div>
+                <svg viewBox="0 0 65 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M32.5 0C14.55 0 0 14.55 0 32.5C0 50.45 14.55 65 32.5 65C50.45 65 65 50.45 65 32.5C65 14.55 50.45 0 32.5 0ZM32.5 20C38.35 20 43 24.65 43 30.5C43 36.35 38.35 41 32.5 41C26.65 41 22 36.35 22 30.5C22 24.65 26.65 20 32.5 20ZM32.5 55C25.5 55 19.5 51.5 16.5 46C17.5 40.5 23.5 36 32.5 36C41.5 36 47.5 40.5 48.5 46C45.5 51.5 39.5 55 32.5 55Z" fill="#585858"/>
+                </svg>
+            </div>
+        </header>
+
+        <main class="dashboard-content course-editor-content">
+            <section class="dashboard-heading editor-page-heading">
+                <div>
+                    <h1 id="editor-title">Новый курс</h1>
+                    <p>Структура курса, теория и банки случайных вопросов</p>
+                </div>
+                <button class="dashboard-button secondary" id="back-to-teacher" type="button">Назад</button>
+            </section>
+
+            <div id="editor-notice"></div>
+
+            <form id="course-editor-form">
+                <section class="editor-metadata form-grid">
+                    <label class="field-label">
+                        Название курса
+                        <input class="field-input" id="editor-course-name" required value="Новый курс">
+                    </label>
+                    <label class="field-label">
+                        Короткий адрес
+                        <input class="field-input" id="editor-course-slug" required value="new-course" pattern="[A-Za-z0-9А-Яа-яЁё_-]+">
+                    </label>
+                    <label class="field-label">
+                        Категория
+                        <input class="field-input" id="editor-course-category" required value="информатика">
+                    </label>
+                    <label class="field-label">
+                        Лимит неудачных попыток
+                        <input class="field-input" id="editor-max-attempts" type="number" min="1" max="20" required value="3">
+                    </label>
+                    <label class="field-label wide">
+                        Описание курса
+                        <textarea class="field-textarea" id="editor-course-description">Курс, созданный учителем в Card EP.</textarea>
+                    </label>
+                </section>
+
+                <section class="editor-workspace">
+                    <div class="editor-workspace-heading">
+                        <h2>Содержание курса</h2>
+                        <button class="dashboard-button secondary small" id="add-section" type="button">Добавить раздел</button>
+                    </div>
+                    <div id="editor-sections" class="editor-sections"></div>
+                </section>
+
+                <div class="editor-save-bar">
+                    <button class="dashboard-button" id="save-course" type="submit">Сохранить курс</button>
+                    <button class="dashboard-button secondary" id="cancel-editor" type="button">Отмена</button>
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <script src="../scripts/api.js"></script>
+    <script src="../scripts/auth.js"></script>
+    <script src="../scripts/header-auth.js"></script>
+    <script src="../scripts/course-editor.js"></script>
+</body>
+</html>

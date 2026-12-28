@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кабинет - Card EP</title>
+    <link rel="stylesheet" href="../styles/main.css">
+    <link rel="stylesheet" href="../styles/header.css">
+    <link rel="stylesheet" href="../styles/header-auth.css">
+    <link rel="stylesheet" href="../styles/dashboard.css">
+</head>
+<body>
+    <div class="page-wrapper">
+        <header class="header">
+            <div class="header-logo">
+                <svg viewBox="0 0 269 85" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="32" font-weight="700" fill="#262626">Card EP</text>
+                </svg>
+            </div>
+            <nav class="header-nav">
+                <button class="header-button" onclick="window.location.href='../index.html'">Главная</button>
+                <button class="header-button" onclick="window.location.href='search.html'">Поиск курсов</button>
+                <button class="header-button" onclick="window.location.href='course-geometry.html'">Ваши курсы</button>
+                <button class="header-button" onclick="window.location.href='about.html'">О нас</button>
+                <button class="header-button active" onclick="window.location.href='dashboard.html'">Кабинет</button>
+            </nav>
+            <div class="header-icon">
+                <div class="header-icon-circle"></div>
+                <div class="header-icon-rectangle"></div>
+                <svg viewBox="0 0 65 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M32.5 0C14.55 0 0 14.55 0 32.5C0 50.45 14.55 65 32.5 65C50.45 65 65 50.45 65 32.5C65 14.55 50.45 0 32.5 0ZM32.5 20C38.35 20 43 24.65 43 30.5C43 36.35 38.35 41 32.5 41C26.65 41 22 36.35 22 30.5C22 24.65 26.65 20 32.5 20ZM32.5 55C25.5 55 19.5 51.5 16.5 46C17.5 40.5 23.5 36 32.5 36C41.5 36 47.5 40.5 48.5 46C45.5 51.5 39.5 55 32.5 55Z" fill="#585858"/>
+                </svg>
+            </div>
+        </header>
+
+        <main class="dashboard-content">
+            <section class="dashboard-heading">
+                <h1 id="dashboard-title">Кабинет</h1>
+                <p id="dashboard-subtitle">Личный прогресс и быстрые действия по роли.</p>
+            </section>
+
+            <div class="role-actions" id="role-actions"></div>
+
+            <section class="dashboard-grid">
+                <div class="dashboard-panel">
+                    <div class="metric" id="completed-cards">0</div>
+                    <div class="metric-label">завершенных карточек</div>
+                </div>
+                <div class="dashboard-panel">
+                    <div class="metric" id="total-cards">0</div>
+                    <div class="metric-label">карточек доступно</div>
+                </div>
+                <div class="dashboard-panel">
+                    <div class="metric" id="average-score">0%</div>
+                    <div class="metric-label">средний результат тестов</div>
+                </div>
+            </section>
+
+            <section class="dashboard-panel">
+                <h2>Прогресс по курсам</h2>
+                <div class="course-progress-list" id="course-progress-list"></div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../scripts/api.js"></script>
+    <script src="../data/courses-data.js"></script>
+    <script src="../scripts/auth.js"></script>
+    <script src="../scripts/progress.js"></script>
+    <script src="../scripts/courses-list.js"></script>
+    <script src="../scripts/header-auth.js"></script>
+    <script>
+        const roleLabels = {
+            student: 'ученик',
+            teacher: 'учитель',
+            admin: 'администратор'
+        };
+
+        function coursePage(courseId) {
+            return courseId === 'information_theory'
+                ? 'course-information-theory.html'
+                : `course-geometry.html?course=${courseId}`;
+        }
+
+        function renderRoleActions(user) {
+            const container = document.getElementById('role-actions');
+            container.innerHTML = '';
+
+            const searchButton = document.createElement('button');
+            searchButton.className = 'dashboard-button';
+            searchButton.textContent = 'Найти курсы';
+            searchButton.onclick = () => window.location.href = 'search.html';
+            container.appendChild(searchButton);
+
+            if (user.role === 'teacher' || user.role === 'admin') {
+                const teacherButton = document.createElement('button');
+                teacherButton.className = 'dashboard-button secondary';
+                teacherButton.textContent = 'Кабинет учителя';
+                teacherButton.onclick = () => window.location.href = 'teacher.html';
+                container.appendChild(teacherButton);
+            }
+
+            if (user.role === 'admin') {
+                const adminButton = document.createElement('button');
+                adminButton.className = 'dashboard-button secondary';
+                adminButton.textContent = 'Администрирование';
+                adminButton.onclick = () => window.location.href = 'admin.html';
+                container.appendChild(adminButton);
+            }
+        }
+
+        function renderProgress(courses) {
+            let totalCards = 0;
+            let completedCards = 0;
+            let totalQuestions = 0;
+            let correctAnswers = 0;
+            const list = document.getElementById('course-progress-list');
+            list.innerHTML = '';
+
+            courses.forEach(course => {
+                const progress = ProgressManager.getCourseProgress(course.id);
+                const percent = ProgressManager.calculateCourseProgress(course.id);
+                const cardCount = course.sections.reduce((sum, section) => sum + section.cards.length, 0);
+                const completeCount = progress ? progress.completedCards || 0 : 0;
+
+                totalCards += cardCount;
+                completedCards += completeCount;
+                totalQuestions += progress ? progress.totalQuestions || 0 : 0;
+                correctAnswers += progress ? progress.correctAnswers || 0 : 0;
+
+                const row = document.createElement('div');
+                row.className = 'entity-row';
+                row.innerHTML = `
+                    <div class="entity-row-header">
+                        <div>
+                            <div class="entity-row-title">${course.name}</div>
+                            <div class="entity-row-meta">${completeCount}/${cardCount} карточек завершено</div>
+                        </div>
+                        <button class="dashboard-button" onclick="window.location.href='${coursePage(course.id)}'">Открыть</button>
+                    </div>
+                    <div class="compact-progress">
+                        <div class="compact-progress-fill" style="width: ${percent}%"></div>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+
+            document.getElementById('completed-cards').textContent = completedCards;
+            document.getElementById('total-cards').textContent = totalCards;
+            document.getElementById('average-score').textContent = totalQuestions > 0
+                ? `${Math.round((correctAnswers / totalQuestions) * 100)}%`
+                : '0%';
+        }
+
+        document.addEventListener('DOMContentLoaded', async function() {
+            const user = AuthManager.getCurrentUser();
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            await CoursesRepository.loadCourses();
+            await ProgressManager.loadProgress();
+
+            document.getElementById('dashboard-title').textContent = `Кабинет: ${user.username}`;
+            document.getElementById('dashboard-subtitle').textContent = `Роль: ${roleLabels[user.role] || user.role || 'ученик'}`;
+            renderRoleActions(user);
+            renderProgress(getAllCourseData());
+        });
+    </script>
+</body>
+</html>

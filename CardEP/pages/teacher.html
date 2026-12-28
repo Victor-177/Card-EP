@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кабинет учителя - Card EP</title>
+    <link rel="stylesheet" href="../styles/main.css">
+    <link rel="stylesheet" href="../styles/header.css">
+    <link rel="stylesheet" href="../styles/header-auth.css">
+    <link rel="stylesheet" href="../styles/dashboard.css">
+</head>
+<body class="teacher-page">
+    <div class="page-wrapper">
+        <header class="header">
+            <div class="header-logo">
+                <svg viewBox="0 0 269 85" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="32" font-weight="700" fill="#262626">Card EP</text>
+                </svg>
+            </div>
+            <nav class="header-nav">
+                <button class="header-button" onclick="window.location.href='../index.html'">Главная</button>
+                <button class="header-button" onclick="window.location.href='search.html'">Поиск курсов</button>
+                <button class="header-button active" onclick="window.location.href='teacher.html'">Кабинет</button>
+            </nav>
+            <div class="header-icon">
+                <div class="header-icon-circle"></div>
+                <div class="header-icon-rectangle"></div>
+                <svg viewBox="0 0 65 74" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M32.5 0C14.55 0 0 14.55 0 32.5C0 50.45 14.55 65 32.5 65C50.45 65 65 50.45 65 32.5C65 14.55 50.45 0 32.5 0ZM32.5 20C38.35 20 43 24.65 43 30.5C43 36.35 38.35 41 32.5 41C26.65 41 22 36.35 22 30.5C22 24.65 26.65 20 32.5 20ZM32.5 55C25.5 55 19.5 51.5 16.5 46C17.5 40.5 23.5 36 32.5 36C41.5 36 47.5 40.5 48.5 46C45.5 51.5 39.5 55 32.5 55Z" fill="#585858"/>
+                </svg>
+            </div>
+        </header>
+
+        <main class="dashboard-content">
+            <section class="dashboard-heading">
+                <h1>Кабинет учителя</h1>
+                <p>Курсы и успеваемость учеников</p>
+            </section>
+
+            <div id="teacher-notice"></div>
+
+            <section class="dashboard-grid">
+                <div class="dashboard-panel">
+                    <div class="metric" id="teacher-course-count">0</div>
+                    <div class="metric-label">Мои курсы</div>
+                </div>
+                <div class="dashboard-panel">
+                    <div class="metric" id="teacher-student-count">0</div>
+                    <div class="metric-label">Ученики</div>
+                </div>
+                <div class="dashboard-panel">
+                    <div class="metric" id="teacher-completed-count">0</div>
+                    <div class="metric-label">Курсы завершены</div>
+                </div>
+            </section>
+
+            <section class="dashboard-panel dashboard-section">
+                <div class="report-heading">
+                    <h2>Успеваемость учеников</h2>
+                    <button type="button" id="export-stats" class="dashboard-button" disabled>
+                        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
+                        Скачать CSV
+                    </button>
+                </div>
+                <div class="report-controls">
+                    <label for="course-filter">Курс</label>
+                    <select id="course-filter" disabled><option value="">Все курсы</option></select>
+                    <span role="status" id="export-state"></span>
+                </div>
+                <div class="entity-list" id="teacher-students"></div>
+            </section>
+
+            <section class="dashboard-panel">
+                <h2>Мои курсы</h2>
+                <div class="entity-list" id="teacher-courses"></div>
+            </section>
+
+            <section class="dashboard-panel">
+                <div class="entity-row-header">
+                    <div>
+                        <h2>Редактор курсов</h2>
+                        <p class="entity-row-meta">Создание разделов, карточек и банков вопросов.</p>
+                    </div>
+                    <button class="dashboard-button" id="create-course" type="button">Создать курс</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../scripts/api.js"></script>
+    <script src="../scripts/auth.js"></script>
+    <script src="../scripts/header-auth.js"></script>
+    <script src="../scripts/teacher.js"></script>
+</body>
+</html>
