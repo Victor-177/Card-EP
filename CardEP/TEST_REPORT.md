@@ -41,3 +41,4 @@
 | ✅ | duplicate or foreign questions are rejected | `0.496127ms`
 | ✅ | missing answers and invalid option indexes are rejected | `0.189049ms`
 | ✅ | random sampler returns a unique subset of the requested size | `0.612458ms` |
+
