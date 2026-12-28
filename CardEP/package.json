@@ -12,7 +12,8 @@
     "check": "node server/scripts/check-project.js",
     "test": "node --test test/course-input.test.js test/test-engine.test.js test/export.test.js",
     "test:api": "node --test test/api.test.js",
-    "test:browser": "node --test test/browser.test.js"
+    "test:browser": "node --test test/browser.test.js",
+    "test:report": "node --test --test-reporter=spec test/*.test.js | node scripts/make-report.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
