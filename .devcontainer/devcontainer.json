@@ -1,0 +1,12 @@
+{
+  "name": "Card EP Environment",
+  "image": "https://microsoft.com",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "containerEnv": {
+    "CARD_EP_TEST_URL": "postgres://postgres:postgres@127.0.0.1:5432/ep_test_cardep"
+  },
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y postgresql && sudo service postgresql start && sudo su - postgres -c \"psql -c \\\"ALTER USER postgres WITH PASSWORD 'postgres';\\\" && createdb cardep && createdb ep_test_cardep\" && cd CardEP && printf \"PORT=3000\\nDATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/cardep\\nJWT_SECRET=cardep_secret_key_2026\\n\" > .env && npm install && npm install --no-save playwright && npx playwright install --with-deps chrome && npm run db:bootstrap && DATABASE_URL=$CARD_EP_TEST_URL npm run db:bootstrap",
+  "postStartCommand": "sudo service postgresql start"
+}
