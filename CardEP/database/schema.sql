@@ -125,6 +125,17 @@ ALTER TABLE card_progress
 
 ALTER TABLE test_attempts
     ADD COLUMN IF NOT EXISTS test_session_id UUID UNIQUE REFERENCES test_sessions(id) ON DELETE SET NULL;
+ALTER TABLE test_attempts
+    ADD COLUMN IF NOT EXISTS test_session_id UUID UNIQUE REFERENCES test_sessions(id) ON DELETE SET NULL;
+
+ALTER TABLE questions
+    ADD COLUMN IF NOT EXISTS question_type VARCHAR(20) NOT NULL DEFAULT 'single_choice'
+        CHECK (question_type IN ('single_choice', 'open_text'));
+
+ALTER TABLE questions
+    ADD COLUMN IF NOT EXISTS correct_text TEXT;
+
+CREATE INDEX IF NOT EXISTS idx_courses_created_by ON courses(created_by);
 
 CREATE INDEX IF NOT EXISTS idx_courses_created_by ON courses(created_by);
 CREATE INDEX IF NOT EXISTS idx_sections_course_position ON sections(course_id, position);
