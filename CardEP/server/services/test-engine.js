@@ -10,6 +10,14 @@ function sampleItems(items, count) {
     return shuffled.slice(0, Math.min(count, shuffled.length));
 }
 
+function normalizeTextAnswer(value) {
+    return String(value || '')
+        .trim()
+        .toLowerCase()
+        .replace(/ё/g, 'е')
+        .replace(/\s+/g, ' ');
+}
+
 function scoreAnswers(questions, submittedAnswers) {
     if (!Array.isArray(submittedAnswers) || submittedAnswers.length !== questions.length) {
         throw validationError('Ответьте на все вопросы теста');
@@ -19,12 +27,28 @@ function scoreAnswers(questions, submittedAnswers) {
     const seen = new Set();
     const answers = submittedAnswers.map((submitted) => {
         const questionId = String(submitted && submitted.questionId || '');
-        const answerIndex = submitted?.answerIndex;
         const question = questionsById.get(questionId);
 
         if (!question || seen.has(questionId)) {
             throw validationError('Набор вопросов попытки изменён или содержит повторы');
         }
+
+        if (question.questionType === 'open_text') {
+            const answerText = typeof submitted?.answerText === 'string' ? submitted.answerText.trim() : '';
+            if (!answerText) {
+                throw validationError('Введите текстовый ответ на открытый вопрос');
+            }
+            seen.add(questionId);
+            const isCorrect = normalizeTextAnswer(answerText) === normalizeTextAnswer(question.correctText);
+            return {
+                questionId,
+                answerText,
+                correctText: question.correctText,
+                isCorrect
+            };
+        }
+
+        const answerIndex = submitted?.answerIndex;
         if (!Number.isInteger(answerIndex) || answerIndex < 0 || answerIndex >= question.options.length) {
             throw validationError('Один из вариантов ответа недопустим');
         }
