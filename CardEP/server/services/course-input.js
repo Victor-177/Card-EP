@@ -84,6 +84,26 @@ function normalizeCoursePayload(payload, { requireSlug = false } = {}) {
                 const questions = questionsInput.map((questionInput, questionIndex) => {
                     const question = questionInput && typeof questionInput === 'object' ? questionInput : {};
                     const text = requiredText(question.question, `Вопрос ${questionIndex + 1}`);
+                    const questionType = question.questionType === 'open_text' ? 'open_text' : 'single_choice';
+
+                    if (questionType === 'open_text') {
+                        const correctText = requiredText(question.correctText, `Эталонный ответ для вопроса «${text}»`);
+                        return {
+                            dbId: question.dbId || null,
+                            slug: uniqueSlug(
+                                question.slug || `question-${questionIndex + 1}`,
+                                `question-${questionIndex + 1}`,
+                                questionSlugs
+                            ),
+                            question: text,
+                            questionType: 'open_text',
+                            correctText,
+                            options: [],
+                            correct: null,
+                            position: questionIndex
+                        };
+                    }
+
                     const options = Array.isArray(question.options)
                         ? question.options.map((option) => String(option || '').trim())
                         : [];
@@ -105,6 +125,8 @@ function normalizeCoursePayload(payload, { requireSlug = false } = {}) {
                             questionSlugs
                         ),
                         question: text,
+                        questionType: 'single_choice',
+                        correctText: null,
                         options,
                         correct,
                         position: questionIndex
