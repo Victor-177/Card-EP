@@ -171,18 +171,23 @@
                 questionDiv.className = 'question-item';
                 questionDiv.dataset.questionIndex = index;
 
+                const isOpen = question.questionType === 'open_text';
+                const inputHtml = isOpen
+                    ? `<input type="text" class="field-input open-answer-input" placeholder="Введите ваш ответ" oninput="updateAnswers()">`
+                    : question.options.map((option, optIndex) => `
+                        <label class="option-label">
+                            <input type="radio" name="question-${index}" value="${optIndex}" onchange="updateAnswers()">
+                            <span class="option-text">${escapeHtml(option)}</span>
+                        </label>
+                    `).join('');
+
                 questionDiv.innerHTML = `
                     <div class="question-text">
                         <span class="question-number">${index + 1}.</span>
                         <span>${escapeHtml(question.question)}</span>
                     </div>
                     <div class="question-options">
-                        ${question.options.map((option, optIndex) => `
-                            <label class="option-label">
-                                <input type="radio" name="question-${index}" value="${optIndex}" onchange="updateAnswers()">
-                                <span class="option-text">${escapeHtml(option)}</span>
-                            </label>
-                        `).join('')}
+                        ${inputHtml}
                     </div>
                 `;
 
@@ -197,11 +202,21 @@
             let allAnswered = true;
 
             allQuestions.forEach((questionDiv, index) => {
-                const selected = questionDiv.querySelector('input[type="radio"]:checked');
-                if (selected) {
-                    userAnswers[index] = parseInt(selected.value);
+                const question = activeQuestions[index];
+                if (question && question.questionType === 'open_text') {
+                    const textVal = (questionDiv.querySelector('.open-answer-input')?.value || '').trim();
+                    if (textVal) {
+                        userAnswers[index] = textVal;
+                    } else {
+                        allAnswered = false;
+                    }
                 } else {
-                    allAnswered = false;
+                    const selected = questionDiv.querySelector('input[type="radio"]:checked');
+                    if (selected) {
+                        userAnswers[index] = parseInt(selected.value);
+                    } else {
+                        allAnswered = false;
+                    }
                 }
             });
 
@@ -219,10 +234,11 @@
                 return;
             }
 
-            const answers = activeQuestions.map((question, index) => ({
-                questionId: question.id,
-                answerIndex: userAnswers[index]
-            }));
+            const answers = activeQuestions.map((question, index) => (
+                question.questionType === 'open_text'
+                    ? { questionId: question.id, answerText: userAnswers[index] }
+                    : { questionId: question.id, answerIndex: userAnswers[index] }
+            ));
             const submitButton = document.getElementById('btn-submit');
             submitButton.disabled = true;
 
@@ -273,17 +289,24 @@
                     ${activeQuestions.map((question, index) => {
                         const userAnswer = userAnswers[index];
                         const checked = (savedProgress.answers || []).find((answer) => answer.questionId === question.id);
-                        const correctIndex = checked ? checked.correctIndex : -1;
                         const isCorrect = Boolean(checked && checked.isCorrect);
+                        const isOpen = question.questionType === 'open_text';
+                        const userAnswerText = isOpen
+                            ? (userAnswer ? escapeHtml(userAnswer) : 'Не отвечено')
+                            : (userAnswer !== undefined ? escapeHtml(question.options[userAnswer]) : 'Не отвечено');
+                        const correctAnswerText = isOpen
+                            ? (checked && checked.correctText ? escapeHtml(checked.correctText) : '')
+                            : (checked && checked.correctIndex >= 0 ? escapeHtml(question.options[checked.correctIndex]) : '');
+
                         return `
                             <div class="result-item ${isCorrect ? 'correct' : 'incorrect'}">
                                 <div class="result-icon">${isCorrect ? '✓' : '✗'}</div>
                                 <div class="result-question">
                                     <strong>${index + 1}. ${escapeHtml(question.question)}</strong>
                                     <div class="result-answer">
-                                        Ваш ответ: ${userAnswer !== undefined ? escapeHtml(question.options[userAnswer]) : 'Не отвечено'}
-                                        ${!isCorrect && correctIndex >= 0
-                                            ? `<br>Правильный ответ: ${escapeHtml(question.options[correctIndex])}`
+                                        Ваш ответ: ${userAnswerText}
+                                        ${!isCorrect && correctAnswerText
+                                            ? `<br>Правильный ответ: ${correctAnswerText}`
                                             : ''}
                                     </div>
                                 </div>
@@ -293,6 +316,7 @@
                 </div>
             `;
         }
+
 
         // Пройти тест заново
         async function retryTest() {
