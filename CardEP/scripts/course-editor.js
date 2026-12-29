@@ -86,43 +86,25 @@
         return controls;
     }
 
-    function createQuestion(question = {}) {
-        const node = element('div', 'course-editor-question');
-        node.dataset.dbId = question.dbId || '';
-        node.dataset.slug = question.slug || question.id || '';
-
-        const heading = element('div', 'editor-item-heading');
-        heading.appendChild(element('h4', 'editor-question-title', 'Вопрос'));
-        heading.appendChild(makeControls(node, () => {
-            const root = node.parentElement;
-            if (root.children.length <= 2) {
-                showNotice('В банке должно остаться минимум два вопроса.', true);
-                return;
-            }
-            node.remove();
-            renumberEditor();
-        }));
-        node.appendChild(heading);
-
-        node.appendChild(field('Текст вопроса', textInput('editor-question-text', question.question || '')));
-        const options = element('div', 'question-options-grid');
-        for (let index = 0; index < 4; index += 1) {
-            options.appendChild(field(
-                `Ответ ${index + 1}`,
-                textInput('editor-question-option', (question.options || [])[index] || '')
-            ));
+    function collectQuestion(node) {
+        const questionType = node.querySelector('.editor-question-type')?.value || 'single_choice';
+        const base = {
+            dbId: node.dataset.dbId || undefined,
+            slug: node.dataset.slug || undefined,
+            question: node.querySelector('.editor-question-text').value.trim(),
+            questionType
+        };
+        if (questionType === 'open_text') {
+            return {
+                ...base,
+                correctText: node.querySelector('.editor-question-correct-text').value.trim()
+            };
         }
-        node.appendChild(options);
-
-        const correct = element('select', 'field-select editor-question-correct');
-        for (let index = 0; index < 4; index += 1) {
-            const option = element('option', '', `Ответ ${index + 1}`);
-            option.value = String(index);
-            correct.appendChild(option);
-        }
-        correct.value = String(Number(question.correct) || 0);
-        node.appendChild(field('Правильный ответ', correct));
-        return node;
+        return {
+            ...base,
+            options: [...node.querySelectorAll('.editor-question-option')].map((input) => input.value.trim()),
+            correct: Number(node.querySelector('.editor-question-correct').value)
+        };
     }
 
     function createCard(card = defaultCard()) {
