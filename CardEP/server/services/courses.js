@@ -115,7 +115,7 @@ async function getCourses({
 
     const cardIds = cardResult.rows.map((card) => card.id);
     const questionResult = await db.query(
-        `SELECT id, card_id, slug, question, position
+        `SELECT id, card_id, slug, question, question_type, correct_text, position
          FROM questions
          WHERE card_id = ANY($1::uuid[])
          ORDER BY card_id, position ASC, created_at ASC`,
@@ -124,11 +124,21 @@ async function getCourses({
 
     const questionsByDbId = new Map();
     for (const row of questionResult.rows) {
-        const question = { id: row.slug, slug: row.slug, question: row.question, options: [] };
+        const question = {
+            id: row.slug,
+            slug: row.slug,
+            question: row.question,
+            questionType: row.question_type || 'single_choice',
+            options: []
+        };
+        if (includeCorrectAnswers && question.questionType === 'open_text') {
+            question.correctText = row.correct_text || '';
+        }
         if (includeInternalIds) question.dbId = row.id;
         questionsByDbId.set(row.id, question);
         cardsByDbId.get(row.card_id).questions.push(question);
     }
+
     if (questionResult.rows.length === 0) return courses;
 
     const questionIds = questionResult.rows.map((question) => question.id);
@@ -257,7 +267,7 @@ async function markCardViewed(userId, courseSlug, sectionSlug, cardSlug) {
 
 async function loadSessionQuestions(queryable, questionIds) {
     const { rows: questionRows } = await queryable.query(
-        `SELECT id, slug, question
+        `SELECT id, slug, question, question_type, correct_text
          FROM questions
          WHERE id = ANY($1::uuid[])
          ORDER BY array_position($1::uuid[], id)`,
@@ -269,6 +279,8 @@ async function loadSessionQuestions(queryable, questionIds) {
         id: row.id,
         slug: row.slug,
         question: row.question,
+        questionType: row.question_type || 'single_choice',
+        correctText: row.correct_text || null,
         options: []
     }));
     const byId = new Map(questions.map((question) => [question.id, question]));
@@ -292,6 +304,7 @@ function attemptToClient(session, questions, attemptsUsed, maxAttempts) {
         questions: questions.map((question) => ({
             id: question.id,
             question: question.question,
+            questionType: question.questionType || 'single_choice',
             options: question.options.map((option) => option.text)
         })),
         attemptsUsed,
@@ -490,17 +503,21 @@ async function saveTestResult(userId, attemptId, submittedAnswers) {
 
 async function insertQuestions(client, cardId, questions) {
     for (const question of questions) {
+        const questionType = question.questionType === 'open_text' ? 'open_text' : 'single_choice';
+        const correctText = questionType === 'open_text' ? question.correctText : null;
         const questionResult = await client.query(
-            `INSERT INTO questions (card_id, slug, question, position)
-             VALUES ($1, $2, $3, $4) RETURNING id`,
-            [cardId, question.slug, question.question, question.position]
+            `INSERT INTO questions (card_id, slug, question, question_type, correct_text, position)
+             VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+            [cardId, question.slug, question.question, questionType, correctText, question.position]
         );
-        for (let optionIndex = 0; optionIndex < question.options.length; optionIndex += 1) {
-            await client.query(
-                `INSERT INTO question_options (question_id, text, is_correct, position)
-                 VALUES ($1, $2, $3, $4)`,
-                [questionResult.rows[0].id, question.options[optionIndex], optionIndex === question.correct, optionIndex]
-            );
+        if (questionType === 'single_choice') {
+            for (let optionIndex = 0; optionIndex < question.options.length; optionIndex += 1) {
+                await client.query(
+                    `INSERT INTO question_options (question_id, text, is_correct, position)
+                     VALUES ($1, $2, $3, $4)`,
+                    [questionResult.rows[0].id, question.options[optionIndex], optionIndex === question.correct, optionIndex]
+                );
+            }
         }
     }
 }
@@ -564,7 +581,7 @@ function optionsMatch(existing, question) {
 
 async function syncQuestions(client, cardId, questions, cardIsNew) {
     const existingResult = await client.query(
-        'SELECT id, slug, question, position FROM questions WHERE card_id = $1',
+        'SELECT id, slug, question, question_type, correct_text, position FROM questions WHERE card_id = $1',
         [cardId]
     );
     const existingById = new Map(existingResult.rows.map((row) => [row.id, row]));
@@ -596,18 +613,42 @@ async function syncQuestions(client, cardId, questions, cardIsNew) {
     let contentChanged = removed.length > 0;
     for (const question of questions) {
         let questionId;
+        const questionType = question.questionType === 'open_text' ? 'open_text' : 'single_choice';
+        const correctText = questionType === 'open_text' ? question.correctText : null;
         if (question.dbId) {
             const existing = existingById.get(question.dbId);
             questionId = existing.id;
+            const existingType = existing.question_type || 'single_choice';
             const changed = existing.question !== question.question
-                || !optionsMatch(optionsByQuestion.get(existing.id) || [], question);
+                || existingType !== questionType
+                || (questionType === 'open_text'
+                    ? (existing.correct_text || '') !== (correctText || '')
+                    : !optionsMatch(optionsByQuestion.get(existing.id) || [], question));
             contentChanged = contentChanged || changed;
             await client.query(
-                `UPDATE questions SET slug = $1, question = $2, position = $3 WHERE id = $4`,
-                [question.slug, question.question, question.position, questionId]
+                `UPDATE questions SET slug = $1, question = $2, question_type = $3, correct_text = $4, position = $5 WHERE id = $6`,
+                [question.slug, question.question, questionType, correctText, question.position, questionId]
             );
             if (changed) {
                 await client.query('DELETE FROM question_options WHERE question_id = $1', [questionId]);
+                if (questionType === 'single_choice') {
+                    for (let optionIndex = 0; optionIndex < question.options.length; optionIndex += 1) {
+                        await client.query(
+                            `INSERT INTO question_options (question_id, text, is_correct, position)
+                             VALUES ($1, $2, $3, $4)`,
+                            [questionId, question.options[optionIndex], optionIndex === question.correct, optionIndex]
+                        );
+                    }
+                }
+            }
+        } else {
+            const inserted = await client.query(
+                `INSERT INTO questions (card_id, slug, question, question_type, correct_text, position)
+                 VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+                [cardId, question.slug, question.question, questionType, correctText, question.position]
+            );
+            questionId = inserted.rows[0].id;
+            if (questionType === 'single_choice') {
                 for (let optionIndex = 0; optionIndex < question.options.length; optionIndex += 1) {
                     await client.query(
                         `INSERT INTO question_options (question_id, text, is_correct, position)
@@ -615,20 +656,6 @@ async function syncQuestions(client, cardId, questions, cardIsNew) {
                         [questionId, question.options[optionIndex], optionIndex === question.correct, optionIndex]
                     );
                 }
-            }
-        } else {
-            const inserted = await client.query(
-                `INSERT INTO questions (card_id, slug, question, position)
-                 VALUES ($1, $2, $3, $4) RETURNING id`,
-                [cardId, question.slug, question.question, question.position]
-            );
-            questionId = inserted.rows[0].id;
-            for (let optionIndex = 0; optionIndex < question.options.length; optionIndex += 1) {
-                await client.query(
-                    `INSERT INTO question_options (question_id, text, is_correct, position)
-                     VALUES ($1, $2, $3, $4)`,
-                    [questionId, question.options[optionIndex], optionIndex === question.correct, optionIndex]
-                );
             }
             contentChanged = !cardIsNew;
         }
