@@ -87,43 +87,8 @@
     }
 
     function createQuestion(question = {}) {
-        const node = element('div', 'course-editor-question');
-        node.dataset.dbId = question.dbId || '';
-        node.dataset.slug = question.slug || question.id || '';
-
-        const heading = element('div', 'editor-item-heading');
-        heading.appendChild(element('h4', 'editor-question-title', 'Вопрос'));
-        heading.appendChild(makeControls(node, () => {
-            const root = node.parentElement;
-            if (root.children.length <= 2) {
-                showNotice('В банке должно остаться минимум два вопроса.', true);
-                return;
-            }
-            node.remove();
-            renumberEditor();
-        }));
-        node.appendChild(heading);
-
-        node.appendChild(field('Текст вопроса', textInput('editor-question-text', question.question || '')));
-        const options = element('div', 'question-options-grid');
-        for (let index = 0; index < 4; index += 1) {
-            options.appendChild(field(
-                `Ответ ${index + 1}`,
-                textInput('editor-question-option', (question.options || [])[index] || '')
-            ));
-        }
-        node.appendChild(options);
-
-        const correct = element('select', 'field-select editor-question-correct');
-        for (let index = 0; index < 4; index += 1) {
-            const option = element('option', '', `Ответ ${index + 1}`);
-            option.value = String(index);
-            correct.appendChild(option);
-        }
-        correct.value = String(Number(question.correct) || 0);
-        node.appendChild(field('Правильный ответ', correct));
-        return node;
-    }
+const node=element('div','course-editor-question');node.dataset.dbId=question.dbId||'';node.dataset.slug=question.slug||question.id||'';const h=element('div','editor-item-heading');h.appendChild(element('h4','editor-question-title','Вопрос'));h.appendChild(makeControls(node,()=>{if(node.parentElement.children.length<=2){showNotice('В банке должно остаться минимум два вопроса.',true);return;}node.remove();renumberEditor();}));node.appendChild(h);const ts=element('select','field-select editor-question-type');const o1=element('option','','Выбор одного из 4 вариантов');o1.value='single_choice';const o2=element('option','','Открытый текстовый ответ');o2.value='open_text';ts.append(o1,o2);ts.value=question.questionType==='open_text'?'open_text':'single_choice';node.appendChild(field('Тип вопроса',ts));node.appendChild(field('Текст вопроса',textInput('editor-question-text',question.question||'')));const cw=element('div','editor-question-choice-wrap');const opts=element('div','question-options-grid');for(let i=0;i<4;i+=1){opts.appendChild(field('Ответ '+(i+1),textInput('editor-question-option',(question.options||[])[i]||'')));}cw.appendChild(opts);const cor=element('select','field-select editor-question-correct');for(let i=0;i<4;i+=1){const op=element('option','','Ответ '+(i+1));op.value=String(i);cor.appendChild(op);}cor.value=String(Number(question.correct)||0);cw.appendChild(field('Правильный ответ',cor));const ow=element('div','editor-question-open-wrap');const oi=textInput('editor-question-correct-text',question.correctText||'');ow.appendChild(field('Эталонный ответ (без учёта регистра)',oi));const sync=()=>{const isO=ts.value==='open_text';cw.style.display=isO?'none':'';ow.style.display=isO?'':'none';cw.querySelectorAll('input').forEach(x=>{x.required=!isO;});oi.required=isO;};ts.addEventListener('change',sync);node.append(cw,ow);sync();return node;
+}
 
     function createCard(card = defaultCard()) {
         const node = element('section', 'course-editor-card');
@@ -243,14 +208,8 @@
     }
 
     function collectQuestion(node) {
-        return {
-            dbId: node.dataset.dbId || undefined,
-            slug: node.dataset.slug || undefined,
-            question: node.querySelector('.editor-question-text').value.trim(),
-            options: [...node.querySelectorAll('.editor-question-option')].map((input) => input.value.trim()),
-            correct: Number(node.querySelector('.editor-question-correct').value)
-        };
-    }
+const t=node.querySelector('.editor-question-type')?.value||'single_choice';const b={dbId:node.dataset.dbId||undefined,slug:node.dataset.slug||undefined,question:node.querySelector('.editor-question-text').value.trim(),questionType:t};return t==='open_text'?{...b,correctText:node.querySelector('.editor-question-correct-text').value.trim()}:{...b,options:[...node.querySelectorAll('.editor-question-option')].map(x=>x.value.trim()),correct:Number(node.querySelector('.editor-question-correct').value)};
+}
 
     function collectCard(node) {
         const questions = [...node.querySelector('.editor-questions').children].map(collectQuestion);
