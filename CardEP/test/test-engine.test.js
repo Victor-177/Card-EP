@@ -19,7 +19,7 @@ const questions = [
     }
 ];
 
-test('server calculates the result from submitted answer indexes', () => {
+test('Сервер рассчитывает результат по переданным индексам ответов', () => {
     const result = scoreAnswers(questions, [
         { questionId: 'q1', answerIndex: 1 },
         { questionId: 'q2', answerIndex: 1 }
@@ -30,7 +30,7 @@ test('server calculates the result from submitted answer indexes', () => {
     assert.deepEqual(result.answers.map((answer) => answer.isCorrect), [false, true]);
 });
 
-test('duplicate or foreign questions are rejected', () => {
+test('Дублирующиеся или чужие вопросы отклоняются', () => {
     assert.throws(() => scoreAnswers(questions, [
         { questionId: 'q1', answerIndex: 0 },
         { questionId: 'q1', answerIndex: 0 }
@@ -42,7 +42,7 @@ test('duplicate or foreign questions are rejected', () => {
     ]), /изменён/);
 });
 
-test('missing answers and invalid option indexes are rejected', () => {
+test('Пропущенные ответы и некорректные индексы вариантов отклоняются', () => {
     assert.throws(() => scoreAnswers(questions, [
         { questionId: 'q1', answerIndex: 0 }
     ]), /все вопросы/);
@@ -53,7 +53,7 @@ test('missing answers and invalid option indexes are rejected', () => {
     ]), /недопустим/);
 });
 
-test('random sampler returns a unique subset of the requested size', () => {
+test('Случайная выборка возвращает уникальное подмножество заданного размера', () => {
     const source = ['a', 'b', 'c', 'd'];
     for (let index = 0; index < 20; index += 1) {
         const sampled = sampleItems(source, 2);

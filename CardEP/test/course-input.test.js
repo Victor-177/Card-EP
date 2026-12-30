@@ -24,7 +24,7 @@ function validPayload() {
     };
 }
 
-test('normalizes a complete nested course', () => {
+test('Нормализация полной вложенной структуры курса', () => {
     const course = normalizeCoursePayload(validPayload(), { requireSlug: true });
     assert.equal(course.slug, 'course');
     assert.equal(course.sections.length, 1);
@@ -32,13 +32,13 @@ test('normalizes a complete nested course', () => {
     assert.equal(course.sections[0].cards[0].questionsPerAttempt, 2);
 });
 
-test('requires a strict subset of the question bank per attempt', () => {
+test('Требуется строгое подмножество банка вопросов на попытку', () => {
     const payload = validPayload();
     payload.sections[0].cards[0].questionsPerAttempt = 3;
     assert.throws(() => normalizeCoursePayload(payload), /должно быть меньше/);
 });
 
-test('requires four filled options and a valid correct answer', () => {
+test('Требуются четыре заполненных варианта и корректный ответ', () => {
     const payload = validPayload();
     payload.sections[0].cards[0].questions[0].options = ['A', 'B'];
     assert.throws(() => normalizeCoursePayload(payload), /четыре варианта/);
